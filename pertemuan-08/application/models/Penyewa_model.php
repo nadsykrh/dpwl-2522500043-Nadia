@@ -297,4 +297,132 @@ class Penyewa_model
 
         return $rows;
     }
+    // UTS: menambahkan data penyewa melalui admin
+public function createAdmin(array $data): bool
+{
+    $sql = "INSERT INTO t_penyewa (
+                user_plg,
+                sandi,
+                nik,
+                nm_lngkp,
+                no_hp,
+                almt_lngkp,
+                ft_ktp,
+                ft_sim_a
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+    $stmt = $this->db->prepare($sql);
+
+    if (!$stmt) {
+        throw new RuntimeException(
+            'Query tambah penyewa gagal disiapkan.'
+        );
+    }
+
+    $stmt->bind_param(
+        'ssssssss',
+        $data['user_plg'],
+        $data['sandi'],
+        $data['nik'],
+        $data['nm_lngkp'],
+        $data['no_hp'],
+        $data['almt_lngkp'],
+        $data['ft_ktp'],
+        $data['ft_sim_a']
+    );
+
+    $success = $stmt->execute();
+    $stmt->close();
+
+    return $success;
+}
+// UTS: mengubah data penyewa melalui admin
+// UTS: mengubah data penyewa melalui admin
+public function updateAdmin(string $userPlg, array $data): bool
+{
+    if (!empty($data['sandi'])) {
+        $sql = "UPDATE t_penyewa SET
+                    sandi = ?,
+                    nik = ?,
+                    nm_lngkp = ?,
+                    no_hp = ?,
+                    almt_lngkp = ?,
+                    ft_ktp = ?,
+                    ft_sim_a = ?
+                WHERE user_plg = ?";
+
+        $stmt = $this->db->prepare($sql);
+
+        if (!$stmt) {
+            throw new RuntimeException(
+                'Query ubah penyewa gagal disiapkan.'
+            );
+        }
+
+        $stmt->bind_param(
+            'ssssssss',
+            $data['sandi'],
+            $data['nik'],
+            $data['nm_lngkp'],
+            $data['no_hp'],
+            $data['almt_lngkp'],
+            $data['ft_ktp'],
+            $data['ft_sim_a'],
+            $userPlg
+        );
+    } else {
+        $sql = "UPDATE t_penyewa SET
+                    nik = ?,
+                    nm_lngkp = ?,
+                    no_hp = ?,
+                    almt_lngkp = ?,
+                    ft_ktp = ?,
+                    ft_sim_a = ?
+                WHERE user_plg = ?";
+
+        $stmt = $this->db->prepare($sql);
+
+        if (!$stmt) {
+            throw new RuntimeException(
+                'Query ubah penyewa gagal disiapkan.'
+            );
+        }
+
+        $stmt->bind_param(
+            'sssssss',
+            $data['nik'],
+            $data['nm_lngkp'],
+            $data['no_hp'],
+            $data['almt_lngkp'],
+            $data['ft_ktp'],
+            $data['ft_sim_a'],
+            $userPlg
+        );
+    }
+
+    $success = $stmt->execute();
+    $stmt->close();
+
+    return $success;
+}
+// UTS: menghapus data penyewa melalui admin
+public function deleteAdmin(string $userPlg): bool
+{
+    $sql = "DELETE FROM t_penyewa WHERE user_plg = ?";
+
+    $stmt = $this->db->prepare($sql);
+
+    if (!$stmt) {
+        throw new RuntimeException(
+            'Query hapus penyewa gagal disiapkan.'
+        );
+    }
+
+    $stmt->bind_param('s', $userPlg);
+
+    $success = $stmt->execute();
+    $stmt->close();
+
+    return $success;
+}
 }

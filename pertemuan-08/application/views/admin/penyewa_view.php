@@ -223,7 +223,18 @@ $error = $error ?? null;
     </div>
 
 <?php endif; ?>
+<?php if (!empty($flash)): ?>
+    <div class="alert <?= $flashClass ?> alert-dismissible">
+        <button type="button" class="close"
+            data-dismiss="alert" aria-hidden="true">&times;</button>
 
+        <?= htmlspecialchars(
+            $flash['message'] ?? '',
+            ENT_QUOTES,
+            'UTF-8'
+        ) ?>
+    </div>
+<?php endif; ?>
         <div class="box">
             <div class="box-header">
                 <h3 class="box-title">Data Penyewa</h3>
@@ -341,6 +352,23 @@ $error = $error ?? null;
     class="btn btn-warning btn-xs">
         <i class="fa fa-edit"></i> Ubah
     </a>
+
+    <form method="post"
+        action="<?= htmlspecialchars(
+            site_url(
+                'admin/penyewa/hapus/' .
+                rawurlencode((string) $p['user_plg'])
+            ),
+            ENT_QUOTES,
+            'UTF-8'
+        ) ?>"
+        style="display:inline;"
+        onsubmit="return confirm('Yakin ingin menghapus data penyewa ini?')">
+
+        <button type="submit" class="btn btn-danger btn-xs">
+            <i class="fa fa-trash"></i> Hapus
+        </button>
+    </form>
 </td>
                                     </tr>
                                 <?php endforeach; ?>

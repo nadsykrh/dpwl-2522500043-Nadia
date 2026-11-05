@@ -42,9 +42,94 @@ public function index(): void
         exit('Data penyewa belum dapat ditampilkan.');
     }
 }
+
+
 public function tambah(): void
 {
     require_admin_login();
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $data = [
+            'user_plg' => trim($_POST['user_plg'] ?? ''),
+            'sandi' => password_hash(
+                $_POST['sandi'] ?? '',
+                PASSWORD_DEFAULT
+            ),
+            'nik' => trim($_POST['nik'] ?? ''),
+            'nm_lngkp' => trim($_POST['nm_lngkp'] ?? ''),
+            'no_hp' => trim($_POST['no_hp'] ?? ''),
+            'almt_lngkp' => trim($_POST['almt_lngkp'] ?? ''),
+            'ft_ktp' => null,
+            'ft_sim_a' => null
+        ];
+
+        if (!preg_match('/^[0-9]{16}$/', $data['nik'])) {
+            set_flash_message(
+                'error',
+                'NIK harus terdiri dari tepat 16 digit angka.'
+            );
+            header('Location: ' . site_url('admin/penyewa'));
+            exit;
+        }
+
+        $uploadedFiles = [];
+
+        try {
+            // Upload foto KTP
+            $uploadKtp = $this->uploadFotoPenyewa('ft_ktp');
+
+            if (!$uploadKtp['success']) {
+                throw new RuntimeException($uploadKtp['error']);
+            }
+
+            $data['ft_ktp'] = $uploadKtp['filename'];
+
+            if ($uploadKtp['filename'] !== null) {
+                $uploadedFiles[] = $uploadKtp['filename'];
+            }
+
+            // Upload foto SIM A
+            $uploadSim = $this->uploadFotoPenyewa('ft_sim_a');
+
+            if (!$uploadSim['success']) {
+                throw new RuntimeException($uploadSim['error']);
+            }
+
+            $data['ft_sim_a'] = $uploadSim['filename'];
+
+            if ($uploadSim['filename'] !== null) {
+                $uploadedFiles[] = $uploadSim['filename'];
+            }
+
+            // Simpan data ke database
+            $success = $this->model->createAdmin($data);
+
+            if (!$success) {
+                throw new RuntimeException(
+                    'Data penyewa gagal ditambahkan.'
+                );
+            }
+
+            set_flash_message(
+                'success',
+                'Data penyewa berhasil ditambahkan.'
+            );
+
+        } catch (Throwable $e) {
+            // Hapus foto baru jika proses gagal
+            $this->hapusFotoPenyewa($uploadedFiles);
+
+            error_log('Tambah penyewa gagal: ' . $e->getMessage());
+
+            set_flash_message(
+                'error',
+                $e->getMessage()
+            );
+        }
+
+        header('Location: ' . site_url('admin/penyewa'));
+        exit;
+    }
 
     $this->view('admin/penyewa_view', [
         'username' => $_SESSION['admin_username'],
@@ -54,6 +139,173 @@ public function tambah(): void
         'penyewa_dipilih' => null,
         'error' => null,
     ]);
+}
+
+
+// UTS: mengubah data penyewa melalui admin
+// UTS: mengubah data penyewa melalui admin
+public function ubah(string $userPlg): void
+{
+    require_admin_login();
+
+    $userPlg = rawurldecode($userPlg);
+
+    try {
+        $penyewaLama = $this->model->getProfil($userPlg);
+
+        if ($penyewaLama === null) {
+            set_flash_message('error', 'Data penyewa tidak ditemukan.');
+            header('Location: ' . site_url('admin/penyewa'));
+            exit;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $password = trim($_POST['sandi'] ?? '');
+
+            $data = [
+                'sandi' => $password !== ''
+                    ? password_hash($password, PASSWORD_DEFAULT)
+                    : null,
+                'nik' => trim($_POST['nik'] ?? ''),
+                'nm_lngkp' => trim($_POST['nm_lngkp'] ?? ''),
+                'no_hp' => trim($_POST['no_hp'] ?? ''),
+                'almt_lngkp' => trim($_POST['almt_lngkp'] ?? ''),
+                'ft_ktp' => $penyewaLama['ft_ktp'],
+                'ft_sim_a' => $penyewaLama['ft_sim_a']
+            ];
+
+            $error = $this->validateProfilInput(
+                $data['nik'],
+                $data['nm_lngkp'],
+                $data['no_hp'],
+                $data['almt_lngkp']
+            );
+
+            if ($error !== null) {
+                set_flash_message('error', $error);
+                header('Location: ' . site_url('admin/penyewa'));
+                exit;
+            }
+
+            if ($password !== '' && (strlen($password) < 8 || strlen($password) > 72)) {
+                set_flash_message('error', 'Password harus 8 sampai 72 byte.');
+                header('Location: ' . site_url('admin/penyewa'));
+                exit;
+            }
+
+            $uploadedFiles = [];
+
+            try {
+                $uploadKtp = $this->uploadFotoPenyewa('ft_ktp');
+
+                if (!$uploadKtp['success']) {
+                    throw new RuntimeException($uploadKtp['error']);
+                }
+
+                if ($uploadKtp['filename'] !== null) {
+                    $uploadedFiles[] = $uploadKtp['filename'];
+                    $data['ft_ktp'] = $uploadKtp['filename'];
+                }
+
+                $uploadSim = $this->uploadFotoPenyewa('ft_sim_a');
+
+                if (!$uploadSim['success']) {
+                    throw new RuntimeException($uploadSim['error']);
+                }
+
+                if ($uploadSim['filename'] !== null) {
+                    $uploadedFiles[] = $uploadSim['filename'];
+                    $data['ft_sim_a'] = $uploadSim['filename'];
+                }
+
+                $success = $this->model->updateAdmin($userPlg, $data);
+
+                if (!$success) {
+                    throw new RuntimeException('Data penyewa gagal diubah.');
+                }
+
+                // Hapus foto lama setelah database berhasil diperbarui.
+                $fotoLama = [];
+
+                if ($uploadKtp['filename'] !== null && !empty($penyewaLama['ft_ktp'])) {
+                    $fotoLama[] = ['ft_ktp', $penyewaLama['ft_ktp']];
+                }
+
+                if ($uploadSim['filename'] !== null && !empty($penyewaLama['ft_sim_a'])) {
+                    $fotoLama[] = ['ft_sim_a', $penyewaLama['ft_sim_a']];
+                }
+
+                $this->hapusFotoPenyewa($fotoLama);
+
+                set_flash_message('success', 'Data penyewa berhasil diubah.');
+
+            } catch (Throwable $e) {
+                $this->hapusFotoPenyewa($uploadedFiles);
+                throw $e;
+            }
+
+            header('Location: ' . site_url('admin/penyewa'));
+            exit;
+        }
+
+        $this->view('admin/penyewa_view', [
+            'username' => $_SESSION['admin_username'],
+            'penyewa' => $this->model->getAll(),
+            'flash' => null,
+            'mode' => 'ubah',
+            'penyewa_dipilih' => $penyewaLama,
+            'error' => null
+        ]);
+
+    } catch (Throwable $e) {
+        error_log('Ubah penyewa gagal: ' . $e->getMessage());
+
+        set_flash_message('error', 'Data penyewa gagal diproses.');
+        header('Location: ' . site_url('admin/penyewa'));
+        exit;
+    }
+}
+// UTS: menghapus data penyewa melalui admin
+public function hapus(string $userPlg): void
+{
+    require_admin_login();
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        exit('Metode request tidak diizinkan.');
+    }
+
+    $userPlg = rawurldecode($userPlg);
+
+    try {
+        $penyewa = $this->model->getProfil($userPlg);
+
+        if ($penyewa === null) {
+            set_flash_message(
+                'danger',
+                'Data penyewa tidak ditemukan.'
+            );
+        } else {
+            $success = $this->model->deleteAdmin($userPlg);
+
+            set_flash_message(
+                $success ? 'success' : 'danger',
+                $success
+                    ? 'Data penyewa berhasil dihapus.'
+                    : 'Data penyewa gagal dihapus.'
+            );
+        }
+    } catch (Throwable $e) {
+        error_log('Hapus penyewa gagal: ' . $e->getMessage());
+
+        set_flash_message(
+            'danger',
+            'Data penyewa gagal dihapus.'
+        );
+    }
+
+    header('Location: ' . site_url('admin/penyewa'));
+    exit;
 }
   public function profil(): void
   {

@@ -20,3 +20,22 @@ Membuat tampilan tabel data penyewa yang berisi username, password, NIK, nama le
 - `routes.php`
 
 **Pengujian:** Halaman Manajemen Penyewa berhasil menampilkan tabel data serta form tambah penyewa.
+
+### 3. Implementasi CRUD Manajemen Penyewa
+
+**File:**
+- `application/controllers/Penyewa_controller.php`
+- `application/models/Penyewa_model.php`
+- `application/views/admin/penyewa_view.php`
+- `routes.php`
+
+Mengimplementasikan fitur CRUD (Create, Read, Update, Delete) pada Manajemen Penyewa menggunakan pola MVC dan MySQLi prepared statements.
+
+Fitur yang dibuat:
+- **Create:** Menambahkan data penyewa baru.
+- **Read:** Menampilkan seluruh data penyewa.
+- **Update:** Mengubah data penyewa, termasuk mengganti password jika diperlukan.
+- **Delete:** Menghapus data penyewa.
+- Password disimpan menggunakan `password_hash()` agar tidak tersimpan dalam bentuk teks biasa.
+
+**Pengujian:** Berhasil melakukan tambah, tampil, ubah, dan hapus data penyewa. Seluruh proses CRUD berhasil diuji.
