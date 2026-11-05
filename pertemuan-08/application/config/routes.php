@@ -25,6 +25,8 @@ $route['admin/mobil'] = 'Mobil_controller/index';
 $route['admin/mobil/tambah'] = 'Mobil_controller/tambah';
 $route['admin/mobil/ubah/(:any)'] = 'Mobil_controller/ubah/$1';
 $route['admin/mobil/hapus/(:any)'] = 'Mobil_controller/hapus/$1';
+$route['admin/penyewa'] = 'Penyewa_controller/index';
+$route['admin/penyewa/tambah'] = 'Penyewa_controller/tambah';
 
 // Route P6
 $route['katalog'] = 'Katalog_controller/index';

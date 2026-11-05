@@ -265,4 +265,36 @@ class Penyewa_model
 
     return $success;
   }
+      // UTS: mengambil seluruh data penyewa untuk halaman admin
+    public function getAll(): array
+    {
+        $sql = "SELECT
+                    user_plg,
+                    sandi,
+                    nik,
+                    nm_lngkp,
+                    no_hp,
+                    almt_lngkp,
+                    ft_ktp,
+                    ft_sim_a
+                FROM t_penyewa
+                ORDER BY user_plg ASC";
+
+        $stmt = $this->db->prepare($sql);
+
+        if (!$stmt) {
+            throw new RuntimeException(
+                'Query data penyewa gagal disiapkan.'
+            );
+        }
+
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+        $rows = $result->fetch_all(MYSQLI_ASSOC);
+
+        $stmt->close();
+
+        return $rows;
+    }
 }

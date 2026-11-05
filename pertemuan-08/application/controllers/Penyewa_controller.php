@@ -10,8 +10,50 @@ class Penyewa_controller extends Controller
 
   public function __construct()
 {
+    require_once APPPATH . 'helpers/auth_helper.php';
+    require_once APPPATH . 'helpers/flash_helper.php';
+
     $this->model = new Penyewa_model();
     $this->transaksiModel = new Transaksi_model();
+}
+// UTS: menampilkan halaman manajemen data penyewa
+public function index(): void
+{
+    require_admin_login();
+
+    try {
+        $dataPenyewa = $this->model->getAll();
+
+        $this->view('admin/penyewa_view', [
+    'username' => $_SESSION['admin_username'],
+    'penyewa' => $dataPenyewa,
+    'flash' => get_flash_message(),
+    'mode' => null,
+    'penyewa_dipilih' => null,
+    'error' => null
+]);
+
+    } catch (Throwable $e) {
+        error_log(
+            'Pengambilan data penyewa gagal: ' . $e->getMessage()
+        );
+
+        http_response_code(500);
+        exit('Data penyewa belum dapat ditampilkan.');
+    }
+}
+public function tambah(): void
+{
+    require_admin_login();
+
+    $this->view('admin/penyewa_view', [
+        'username' => $_SESSION['admin_username'],
+        'penyewa' => $this->model->getAll(),
+        'flash' => null,
+        'mode' => 'tambah',
+        'penyewa_dipilih' => null,
+        'error' => null,
+    ]);
 }
   public function profil(): void
   {
