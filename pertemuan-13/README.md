@@ -1,1 +1,86 @@
 # pertemuan-13
+
+# P13 - Denda Keterlambatan dan Riwayat Transaksi dengan MVC
+
+## A. Dokumentasi Persiapan Baseline P12
+
+### A.1. Workspace dan Artefak P12
+
+Artefak P12 telah disalin ke workspace `dpwl-nim\` sebagai dasar pengembangan P13. Pengembangan dilakukan secara kumulatif dengan mempertahankan struktur aplikasi dan fitur dari pertemuan sebelumnya.
+
+### A.2. Struktur Aplikasi dan Basis Data
+
+Struktur aplikasi homemade MVC dan konfigurasi basis data MySQL telah diperiksa. Tabel yang digunakan dalam proses denda dan riwayat transaksi meliputi `t_sewa`, `t_pilih`, `t_mobil`, `t_bayar`, `t_penyewa`, `t_kembali`, dan `t_denda`.
+
+Hasil pemeriksaan konfigurasi dan koneksi basis data:
+
+- Status pemeriksaan: Berhasil, seluruh struktur aplikasi dan konfigurasi basis data berjalan dengan baik.
+- Temuan: Tidak ditemukan kendala pada struktur aplikasi maupun koneksi basis data.
+- Perbaikan: Tidak ada perbaikan yang diperlukan.
+
+### A.3. Pemeriksaan Fitur Pengembalian P12
+
+Fitur pengembalian kendaraan P12 diperiksa melalui aplikasi. Pemeriksaan mencakup daftar transaksi, detail pengembalian, informasi penyewa dan kendaraan, pembayaran pelunasan, pencatatan waktu aktual, kondisi pengembalian, serta pencegahan pemrosesan pengembalian berulang.
+
+Hasil pemeriksaan:
+
+- Status pengujian: Berhasil, seluruh fitur pengembalian kendaraan berjalan dengan baik.
+- Temuan: Tidak ditemukan kendala pada proses pengembalian kendaraan.
+- Perbaikan: Tidak ada perbaikan yang diperlukan.
+
+Data pengembalian pada tabel `t_kembali` digunakan sebagai salah satu sumber data dalam pengembangan fitur denda P13.
+
+### A.4. Pemeriksaan Relasi Data Transaksi, Pembayaran, dan Pengembalian
+
+Relasi data transaksi, kendaraan, penyewa, pembayaran, pengembalian, dan denda telah diperiksa berdasarkan struktur basis data aplikasi.
+
+Relasi yang digunakan:
+- `t_sewa` dengan `t_pilih` berdasarkan `kode_sewa`.
+- `t_pilih` dengan `t_mobil` berdasarkan `no_plat`.
+- `t_bayar` dengan transaksi berdasarkan `kode_sewa`.
+- `t_kembali` dengan pembayaran berdasarkan `kode_bayar`.
+- `t_denda` dengan pengembalian berdasarkan `kode_kembali`.
+- `t_sewa` dengan penyewa berdasarkan `user_plg`.
+
+Hasil pemeriksaan:
+
+- Status pemeriksaan: Berhasil, seluruh relasi antartabel berjalan dengan baik dan sesuai dengan struktur basis data.
+- Temuan: Tidak ditemukan kendala pada relasi data transaksi, kendaraan, penyewa, pembayaran, pengembalian, dan denda.
+- Perbaikan: Tidak ada perbaikan yang diperlukan.
+
+## B. Analisis Persyaratan Denda dan Riwayat Transaksi
+P13 mengembangkan fitur pencatatan denda keterlambatan dan riwayat transaksi penyewa. Denda dapat
+dicatat apabila transaksi berstatus `lunas`, pembayaran pelunasan berstatus `valid`, pengembalian
+berstatus `terlambat`, dan data pengembalian belum memiliki pencatatan denda.
+Penentuan kelayakan denda mengikuti status pengembalian yang ditetapkan admin. Selisih waktu antara
+waktu seharusnya dan waktu aktual pengembalian digunakan sebagai informasi pendukung. Total denda
+dihitung berdasarkan jumlah jam keterlambatan dikalikan tarif per jam, dengan tarif awal Rp50.000.
+Pengelolaan denda menggunakan tabel `t_sewa`, `t_bayar`, `t_kembali`, dan `t_denda`. Informasi
+kendaraan dan penyewa diperoleh melalui tabel `t_pilih`, `t_mobil`, dan `t_penyewa`. Relasi denda
+dengan pengembalian menggunakan `kode_kembali`.
+Setelah pencatatan denda berhasil, status transaksi berubah menjadi `selesai` dan seluruh kendaraan
+dalam transaksi berubah menjadi `tersedia`. Penyimpanan data denda dan perubahan status dilakukan
+secara konsisten menggunakan transaksi basis data.
+Riwayat transaksi mengambil seluruh transaksi berdasarkan `user_plg` penyewa yang sedang login.
+Informasi yang disajikan meliputi status transaksi, kendaraan, pembayaran, proses operasional,
+pengembalian, dan denda apabila tersedia.
+Implementasi direncanakan menggunakan pemisahan tanggung jawab MVC. Model mengelola pengambilan,
+validasi, perhitungan, dan penyimpanan data; Controller menangani permintaan, pengendalian akses,
+serta alur proses; sedangkan View menyajikan informasi denda dan riwayat transaksi.
+
+## C. Implementasi Model Denda dan Riwayat Transaksi
+### C.1. Implementasi Model Denda
+
+Model Denda diimplementasikan pada `application/models/Denda_model.php` menggunakan PHP dan MySQLi.
+File ini menyediakan method untuk:
+- Mengambil daftar pengembalian terlambat yang belum memiliki denda.
+- Mengambil daftar denda yang sudah tercatat.
+- Mengambil detail pengembalian dan detail bukti denda.
+- Mengambil daftar kendaraan dalam transaksi.
+- Membuat kode denda dengan format `FINE/YYYYMMDD/N`.
+- Memproses pencatatan denda menggunakan transaksi basis data.
+Method `prosesDenda()` memvalidasi persyaratan pengembalian dan status transaksi, mencegah
+pencatatan denda ganda, menyimpan data ke tabel `t_denda`, serta memperbarui status transaksi
+menjadi `selesai` dan status kendaraan menjadi `tersedia`.
+Penyimpanan denda dan perubahan status dilakukan dalam satu transaksi basis data. Apabila proses
+mengalami kegagalan, perubahan dibatalkan melalui mekanisme `rollback`.
