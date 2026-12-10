@@ -233,6 +233,87 @@ class Denda_model
         return $detail;
     }
 
+/**
+ * Mengambil detail denda beserta data transaksi untuk bukti cetak.
+ */
+public function getDetailBuktiDenda(string $kodeDenda): ?array
+{
+    $kodeDenda = trim($kodeDenda);
+
+    if ($kodeDenda === '') {
+        throw new InvalidArgumentException(
+            'Kode denda wajib diisi.'
+        );
+    }
+
+    $sql = "SELECT
+        d.kode_denda,
+        d.telat_jam,
+        d.tarif_per_jam,
+        (d.telat_jam * d.tarif_per_jam) AS total_denda,
+        k.kode_kembali,
+        k.tgl_wkt_blk,
+        k.stts_blk,
+        k.ket_blk,
+        b.kode_bayar,
+        b.tgl_wkt_byr,
+        b.nominal AS nominal_pelunasan,
+        b.mtode_byr,
+        b.sttus_byr,
+        s.kode_sewa,
+        s.tgl_mulai,
+        s.tgl_selesai,
+        s.wkt_ambil,
+        s.status_sewa,
+        p.user_plg,
+        p.nm_lngkp,
+        p.nik,
+        p.no_hp,
+        p.almt_lngkp
+    FROM t_denda d
+    INNER JOIN t_kembali k
+        ON k.kode_kembali = d.kode_kembali
+    INNER JOIN t_bayar b
+        ON b.kode_bayar = k.kode_bayar
+    INNER JOIN t_sewa s
+        ON s.kode_sewa = b.kode_sewa
+    INNER JOIN t_penyewa p
+        ON p.user_plg = s.user_plg
+    WHERE d.kode_denda = ?
+    LIMIT 1";
+
+    $stmt = $this->db->prepare($sql);
+
+    if (!$stmt) {
+        throw new RuntimeException(
+            'Query detail bukti denda gagal disiapkan.'
+        );
+    }
+
+    $stmt->bind_param('s', $kodeDenda);
+
+    if (!$stmt->execute()) {
+        $stmt->close();
+
+        throw new RuntimeException(
+            'Detail bukti denda gagal diambil.'
+        );
+    }
+
+    $detail = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    if ($detail === null) {
+        return null;
+    }
+
+    $detail['daftar_kendaraan'] = $this->getDaftarKendaraan(
+        (string) $detail['kode_sewa']
+    );
+
+    return $detail;
+}
+
     /**
      * Mengambil kendaraan dalam transaksi yang dikembalikan.
      */

@@ -184,3 +184,72 @@ diterapkan untuk mengamankan URL sebagai atribut HTML.
 - Menu hanya ditambahkan pada navigasi penyewa.
 - Menu navigasi dari pertemuan sebelumnya tetap dipertahankan.
 - Pengujian akses dan tampilan halaman dilakukan setelah integrasi View selesai.
+
+### F.1. Membuat View Daftar Denda (`denda.php`)
+Berkas `application/views/admin/denda.php` dibuat sebagai halaman administrasi untuk menampilkan
+pengembalian terlambat yang belum didenda dan pengembalian terlambat yang dendanya sudah tercatat.
+Halaman menampilkan informasi transaksi, penyewa, waktu pengembalian, pembayaran, jumlah kendaraan,
+dan informasi denda. Admin dapat membuka halaman detail untuk memproses denda atau membuka bukti
+denda untuk dicetak.
+View menerima data dari Controller melalui variabel `$daftarDenda`, `$daftarDendaTercatat`, dan
+`$flash`. Proses pengambilan data tetap menjadi tanggung jawab Model, sedangkan View bertugas
+menyajikan data.
+**Verifikasi:**
+- Halaman daftar denda menggunakan template AdminLTE.
+- Daftar pengembalian terlambat dan daftar denda tercatat ditampilkan secara terpisah.
+- Kondisi daftar kosong ditangani.
+- Tautan Detail / Proses dan Cetak Bukti Denda mengarah ke route yang sesuai.
+- Keluaran data diamankan sebelum ditampilkan ke HTML.
+
+### F.2. Membuat View Detail dan Proses Denda (`denda_detail.php`)
+Berkas `application/views/admin/denda_detail.php` dibuat untuk menampilkan informasi lengkap
+pengembalian terlambat dan menyediakan formulir pencatatan denda.
+Halaman menampilkan informasi transaksi, penyewa, pembayaran pelunasan, pengembalian kendaraan, dan
+daftar kendaraan dalam transaksi. Admin dapat menentukan jumlah jam keterlambatan serta tarif denda
+per jam sebelum menyimpan pencatatan denda.
+Durasi keterlambatan dihitung berdasarkan waktu pengembalian terjadwal dan aktual. Sistem memberikan
+rekomendasi jumlah jam dengan pembulatan ke atas, tetapi keputusan jumlah jam dan tarif akhir tetap
+berada pada admin.
+Formulir mengirimkan data `telat_jam` dan `tarif_per_jam` menggunakan metode POST ke route
+`admin/denda/proses/{kode_kembali}`. Estimasi total denda diperbarui menggunakan JavaScript,
+sedangkan validasi dan penyimpanan dilakukan oleh Controller dan Model.
+**Verifikasi:**
+- Informasi transaksi, penyewa, pembayaran, dan pengembalian ditampilkan.
+- Daftar kendaraan dalam transaksi ditampilkan.
+- Rekomendasi jumlah jam dan tarif awal ditampilkan.
+- Estimasi total denda berubah ketika input diperbarui.
+- Formulir mengirimkan data melalui metode POST.
+- Tombol Simpan Denda dan navigasi kembali berfungsi sesuai route yang ditetapkan.
+
+### F.3. Membuat View Cetak Bukti Denda (`denda_cetak.php`)
+Berkas `application/views/admin/denda_cetak.php` dibuat untuk menampilkan bukti pencatatan denda
+keterlambatan yang dapat dicetak oleh admin.
+Dokumen memuat kode denda, kode pengembalian, kode transaksi, identitas penyewa, rincian kendaraan,
+jumlah jam keterlambatan, tarif denda per jam, total denda, dan informasi pelunasan transaksi.
+Total denda dihitung berdasarkan perkalian jumlah jam keterlambatan dengan tarif denda per jam.
+Tampilan cetak diatur menggunakan CSS `@media print` dengan ukuran kertas A4 orientasi potret.
+Navigasi administrasi dan tombol yang tidak diperlukan disembunyikan ketika dokumen dicetak.
+**Verifikasi:**
+- Data denda dan transaksi ditampilkan sesuai kode denda yang dipilih.
+- Identitas penyewa dan rincian kendaraan ditampilkan.
+- Total denda sesuai hasil perhitungan.
+- Informasi pelunasan ditampilkan.
+- Tombol Cetak Bukti Denda menjalankan fasilitas cetak peramban.
+- Tata letak cetak menggunakan ukuran A4 potret.
+- Elemen navigasi tidak ikut tercetak.
+
+### F.4. Membuat View Riwayat Transaksi Penyewa
+Membuat file `application/views/penyewa/riwayat_transaksi.php` untuk menampilkan riwayat transaksi
+penyewa. Informasi yang ditampilkan meliputi status transaksi, rincian kendaraan, pembayaran,
+pengembalian, dan denda keterlambatan.
+View menggunakan template penyewa yang terdiri atas `header.php`, `navbar.php`, dan `footer.php`.
+Data transaksi diterima melalui variabel `$riwayat` yang dikirimkan oleh `Penyewa_controller`
+berdasarkan hasil pengolahan `Transaksi_model`.
+Rincian pembayaran, pengembalian, dan denda ditampilkan menggunakan komponen Bootstrap Collapse.
+Informasi internal pengembalian (`ket_blk`) tidak ditampilkan kepada penyewa.
+**Verifikasi:**
+- View dapat diakses melalui route `penyewa/riwayat-transaksi`.
+- Daftar transaksi dan rincian datanya ditampilkan sesuai hasil query.
+- Kondisi tanpa transaksi menampilkan pesan yang sesuai.
+- Seluruh status transaksi dapat ditampilkan.
+- Informasi khusus admin tidak ditampilkan pada halaman penyewa.
