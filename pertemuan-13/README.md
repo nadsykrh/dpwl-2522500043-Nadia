@@ -140,3 +140,47 @@ transaksi.
 - Pastikan pemanggilan `getRiwayatTransaksi()` sesuai dengan method pada `Transaksi_model`.
 - Pastikan view `penyewa/riwayat_transaksi` tersedia.
 - Pastikan route `penyewa/riwayat-transaksi` mengarah ke `Penyewa_controller/riwayatTransaksi`.
+
+### E.1. Menambahkan Route Denda dan Riwayat Transaksi
+Berkas `application/config/routes.php` dimodifikasi dengan menambahkan lima route P13 tanpa
+menghapus route dari pertemuan sebelumnya.
+Route yang ditambahkan:
+| URL | Tujuan |
+| --------------------------- | ------------------------- |
+| `admin/denda` | Daftar denda |
+| `admin/denda/detail/(:any)` | Detail denda |
+| `admin/denda/proses/(:any)` | Proses pencatatan denda |
+| `admin/denda/cetak/(:any)` | Pencetakan bukti denda |
+| `penyewa/riwayat-transaksi` | Riwayat transaksi penyewa |
+Route denda diarahkan ke `Denda_controller`, sedangkan route riwayat transaksi diarahkan ke method
+`riwayatTransaksi()` pada `Penyewa_controller`.
+**Verifikasi:**
+- Route P2–P12 tetap dipertahankan.
+- Seluruh route P13 mengarah ke Controller dan method yang sesuai.
+- Tidak terdapat duplikasi pemetaan URL.
+- Pengujian akses URL dilakukan setelah integrasi Controller dan View selesai.
+
+### E.2. Mengintegrasikan Menu Denda pada Sidebar Admin
+Berkas `application/views/templates/sidebar.php` dimodifikasi dengan menambahkan menu **Denda
+Keterlambatan** pada navigasi admin.
+Menu ditempatkan setelah menu **Pengembalian Kendaraan** dan diarahkan ke URL `admin/denda` melalui
+fungsi `site_url()`.
+Ikon `fa-money` digunakan untuk menandai menu denda. Fungsi `htmlspecialchars()` diterapkan pada URL
+untuk mengamankan nilai atribut HTML.
+**Verifikasi:**
+- Menu Denda Keterlambatan tampil pada sidebar admin.
+- Menu mengarah ke halaman `admin/denda`.
+- Menu-menu dari pertemuan sebelumnya tetap tersedia.
+- Tampilan dan navigasi sidebar tidak mengalami perubahan yang tidak diperlukan.
+
+### E.3. Mengintegrasikan Navigasi Riwayat pada Navbar Penyewa
+Berkas `application/views/templates/navbar.php` dimodifikasi dengan menambahkan menu **Riwayat**
+pada navigasi penyewa.
+Menu diarahkan ke URL `penyewa/riwayat-transaksi` melalui fungsi `site_url()`. Fungsi `e()`
+diterapkan untuk mengamankan URL sebagai atribut HTML.
+**Verifikasi:**
+- Menu Riwayat tersedia pada navbar penyewa.
+- Menu mengarah ke halaman `penyewa/riwayat-transaksi`.
+- Menu hanya ditambahkan pada navigasi penyewa.
+- Menu navigasi dari pertemuan sebelumnya tetap dipertahankan.
+- Pengujian akses dan tampilan halaman dilakukan setelah integrasi View selesai.
