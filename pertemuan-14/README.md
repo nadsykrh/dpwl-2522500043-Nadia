@@ -159,3 +159,71 @@ Catat hasil pemeriksaan aktual berikut:
 - Pesan View tidak ditemukan dapat diterima pada tahap ini karena View laporan belum dibuat dan akan dilanjutkan pada tahap F.
 
 **Status Pemeriksaan E.3:** Sesuai
+
+### F.1. Pengembangan View Dasbor Admin
+View dasbor admin dikembangkan pada `application/views/admin/index.php`.
+Hasil implementasi meliputi:
+1. Enam indikator utama dasbor.
+2. Filter periode berdasarkan tanggal mulai dan tanggal selesai.
+3. Informasi periode yang dipilih.
+4. Satu grafik Doughnut berdasarkan status transaksi.
+5. Keterangan status dan jumlah transaksi.
+6. Integrasi Chart.js menggunakan aset lokal AdminLTE 2.4.18.
+7. Penanganan kondisi data kosong.
+**Catatan temuan dan perbaikan:**
+
+- View dasbor admin berhasil dikembangkan sesuai kebutuhan modul P14.
+- Filter periode tanggal digunakan untuk menampilkan data berdasarkan rentang waktu yang dipilih.
+- Enam indikator utama dan grafik transaksi berdasarkan status ditampilkan pada halaman dasbor.
+- Kondisi data kosong ditangani agar halaman tetap dapat ditampilkan dengan baik.
+- Pengujian dilakukan untuk memastikan tampilan dan data dasbor sesuai dengan hasil dari controller dan model.
+
+**Status Implementasi:** Selesai
+
+### F.2. Pengembangan View Laporan Transaksi
+
+View laporan transaksi dibuat pada `application/views/admin/laporan_sewa.php`.
+
+Hasil implementasi meliputi:
+
+1. Filter laporan berdasarkan tanggal mulai dan tanggal selesai.
+2. Informasi periode laporan.
+3. Rekapitulasi total pembayaran valid dan total denda.
+4. Tabel rincian transaksi dan identitas penyewa.
+5. Informasi periode sewa, kendaraan, dan status transaksi.
+6. Total pembayaran valid dan total denda per transaksi.
+7. Penanganan kondisi laporan tanpa data.
+
+**Catatan temuan dan perbaikan:**
+
+- View laporan sewa dibuat sesuai struktur template AdminLTE yang digunakan pada aplikasi.
+- Filter periode menggunakan metode GET agar data laporan dapat ditampilkan berdasarkan tanggal yang dipilih.
+- Data transaksi, pembayaran valid, dan denda ditampilkan dalam bentuk tabel dan ringkasan.
+- Fungsi `htmlspecialchars()` digunakan untuk mengamankan data teks yang ditampilkan.
+- Kondisi ketika tidak terdapat transaksi pada periode yang dipilih ditangani dengan menampilkan informasi bahwa data tidak ditemukan.
+
+**Status Implementasi:** Selesai
+
+### F.3. Pengujian View Dasbor dan Laporan Sewa
+
+Pengujian dilakukan untuk memastikan View Dasbor Analitik dan Laporan Sewa dapat menampilkan data dari Controller dengan benar, filter periode berfungsi, serta fitur sebelumnya tetap dapat digunakan.
+
+| No. | Skenario | Hasil Aktual | Status |
+| --- | --- | --- | --- |
+| 1 | Menampilkan dasbor analitik | Halaman dasbor menampilkan enam indikator utama dan informasi transaksi. | Selesai |
+| 2 | Filter periode dasbor | Data indikator dan grafik menyesuaikan periode yang dipilih. | Selesai |
+| 3 | Menampilkan grafik transaksi berdasarkan status | Grafik Doughnut dan keterangan jumlah transaksi berdasarkan status ditampilkan. | Selesai |
+| 4 | Menampilkan halaman Laporan Sewa | Halaman Laporan Sewa dapat dibuka melalui menu Laporan. | Selesai |
+| 5 | Filter periode laporan | Data laporan mengikuti tanggal mulai dan tanggal selesai yang dipilih. | Selesai |
+| 6 | Menampilkan ringkasan pembayaran dan denda | Ringkasan total pembayaran valid dan total denda ditampilkan. | Selesai |
+| 7 | Menampilkan tabel laporan transaksi | Tabel menampilkan kode sewa, penyewa, tanggal sewa, jumlah kendaraan, status, pembayaran, dan denda. | Selesai |
+| 8 | Pengujian regresi menu dan fitur P1–P13 | Menu dan fitur sebelumnya tetap tersedia setelah penambahan Dasbor Analitik dan Laporan Sewa. | Selesai |
+
+**Catatan pengujian:**
+
+- Tanggal pengujian: 17 Desember 2026
+- Data uji: Data transaksi sewa, penyewa, pembayaran valid, dan denda pada basis data aplikasi.
+- Temuan: Pengujian dilakukan pada halaman Dasbor Analitik dan Laporan Sewa untuk memeriksa tampilan indikator, grafik, filter periode, ringkasan, dan tabel transaksi.
+- Perbaikan: Memastikan integrasi View, Controller, Model, route, dan navigasi berjalan sesuai struktur MVC serta tidak menghilangkan fitur P1–P13.
+
+**Status Implementasi:** Selesai
