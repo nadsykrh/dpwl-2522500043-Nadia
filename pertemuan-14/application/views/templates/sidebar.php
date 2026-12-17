@@ -1,3 +1,10 @@
+<?php
+// P14
+$routeAktif = trim((string) ($_GET['route'] ?? ''), '/');
+$isDashboard = $routeAktif === 'admin' || $routeAktif === '';
+$isLaporan = str_starts_with($routeAktif, 'admin/laporan/');
+?>
+
 <aside class="main-sidebar">
 
     <!-- sidebar: style can be found in sidebar.less -->
@@ -30,11 +37,14 @@
       <ul class="sidebar-menu" data-widget="tree">
   <li class="header">MENU ADMIN</li>
 
-  <li class="active">
+<!-- P14 -->
+<li class="<?= $isDashboard ? 'active' : '' ?>">
     <a href="<?= htmlspecialchars(site_url('admin'), ENT_QUOTES, 'UTF-8') ?>">
-      <i class="fa fa-dashboard"></i> <span>Dashboard</span>
+        <i class="fa fa-dashboard"></i>
+        <span>Dasbor Analitik</span>
     </a>
-  </li>
+</li>
+<!--/ P14 -->
 
   <li>
     <a href="<?= htmlspecialchars(site_url('admin/madmin'), ENT_QUOTES, 'UTF-8') ?>">
@@ -80,6 +90,26 @@
         <i class="fa fa-money"></i> <span>Denda Keterlambatan</span>
     </a>
 </li>
+<!-- P14 -->
+<li class="treeview <?= $isLaporan ? 'active menu-open' : '' ?>">
+    <a href="#">
+        <i class="fa fa-file-text-o"></i>
+        <span>Laporan</span>
+        <span class="pull-right-container">
+            <i class="fa fa-angle-left pull-right"></i>
+        </span>
+    </a>
+
+    <ul class="treeview-menu">
+        <li class="<?= $routeAktif === 'admin/laporan/sewa' ? 'active' : '' ?>">
+            <a href="<?= htmlspecialchars(site_url('admin/laporan/sewa'), ENT_QUOTES, 'UTF-8') ?>">
+                <i class="fa fa-circle-o"></i>
+                Laporan Sewa
+            </a>
+        </li>
+    </ul>
+</li>
+<!--/ P14 -->
 </ul>
       <!-- /.sidebar-menu -->
     </section>

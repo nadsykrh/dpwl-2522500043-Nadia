@@ -109,3 +109,53 @@ Implementasi meliputi:
 - Penanganan kesalahan pengambilan data dari Model.
 Validasi periode memastikan tanggal menggunakan format `YYYY-MM-DD`, merupakan tanggal kalender yang
 valid, dan tanggal mulai tidak melebihi tanggal selesai.
+
+### E.1. Penambahan Route Laporan Transaksi
+Route laporan transaksi ditambahkan pada `application/config/routes.php` dengan pemetaan:
+- URL: `admin/laporan/sewa`
+- Controller: `Laporan_controller`
+- Method: `sewa()`
+Route tersebut digunakan untuk mengakses halaman laporan transaksi melalui Controller Laporan. Route
+yang telah tersedia dari P1–P13 tetap dipertahankan.
+
+### E.2. Penambahan Menu Laporan Transaksi
+Navigasi admin dikembangkan pada `application/views/templates/sidebar.php`.
+Perubahan meliputi:
+- Mengubah label Dashboard menjadi Dasbor Analitik.
+- Menambahkan menu Laporan dengan submenu Laporan Sewa.
+- Menghubungkan submenu dengan route `admin/laporan/sewa`.
+- Menampilkan penanda aktif pada menu sesuai route yang sedang dibuka.
+- Mempertahankan menu administrasi yang telah tersedia pada P1–P13.
+Navigasi menggunakan struktur menu AdminLTE 2.4.18 dan URL yang dibentuk melalui `site_url()`.
+
+### E.3. Pemeriksaan Route dan Navigasi
+Pemeriksaan dilakukan untuk memastikan route laporan telah diarahkan ke Controller yang sesuai dan
+navigasi P14 telah terintegrasi dengan struktur menu aplikasi.
+Aspek pemeriksaan meliputi:
+1. Route `admin/laporan/sewa` diarahkan ke `Laporan_controller/sewa`.
+2. Pemanggilan URL laporan mencapai proses pada method `sewa()`.
+3. Menu Laporan memiliki tautan menuju route `admin/laporan/sewa`.
+4. Menu Dasbor Analitik memiliki tautan menuju route dashboard.
+5. Route dan menu administrasi P1–P13 tetap dipertahankan.
+6. Pengendalian akses admin tetap mengikuti mekanisme autentikasi aplikasi.
+Pada tahap ini, pesan View tidak ditemukan dapat diterima apabila menunjukkan bahwa Controller telah
+mencapai proses pemanggilan View laporan. Kondisi tersebut belum menunjukkan bahwa halaman laporan
+berhasil ditampilkan. Pengujian tampilan dilanjutkan setelah View dibuat pada tahap F.
+
+Catat hasil pemeriksaan aktual berikut:
+
+| No. | Aspek Pemeriksaan | Hasil Aktual | Status |
+|---|---|---|---|
+| 1 | Pemetaan route laporan | Route `admin/laporan/sewa` telah ditambahkan pada `routes.php` dan diarahkan ke `Laporan_controller/sewa`. | Sesuai |
+| 2 | Pemanggilan method `sewa()` | Controller laporan berhasil dipanggil melalui route yang telah ditentukan. | Sesuai |
+| 3 | Tautan menu Laporan | Menu Laporan dan submenu Laporan Sewa telah ditambahkan pada sidebar admin. | Sesuai |
+| 4 | Tautan menu Dasbor Analitik | Menu Dasbor Analitik telah ditambahkan pada sidebar admin dan mengarah ke route `admin`. | Sesuai |
+| 5 | Keberlanjutan route dan menu P1–P13 | Route dan menu sebelumnya tetap dipertahankan tanpa menghapus fitur yang sudah ada. | Sesuai |
+| 6 | Pengendalian akses admin | Pengendalian akses tetap menggunakan mekanisme autentikasi aplikasi pada Controller laporan. | Sesuai |
+
+**Catatan temuan dan perbaikan:**
+- Route laporan sewa telah ditambahkan dan diarahkan ke Controller yang sesuai.
+- Menu Laporan dan Dasbor Analitik telah ditambahkan pada sidebar admin.
+- Pesan View tidak ditemukan dapat diterima pada tahap ini karena View laporan belum dibuat dan akan dilanjutkan pada tahap F.
+
+**Status Pemeriksaan E.3:** Sesuai
